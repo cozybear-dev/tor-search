@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ o.title or o.address }} – localscanner{% endblock %}
+{% block content %}
+<h1>{{ o.title or "(untitled)" }}</h1>
+<p><code class="copy" data-copy="{{ o.address }}.onion" title="Click to copy">{{ o.address }}.onion</code> <span class="status {{ o.status }}">{{ o.status }}</span>
+  {% if o.is_hub %}<span class="status">hub</span>{% endif %}</p>
+<table>
+  <tr><th>Reliability</th><td>{{ '%.2f'|format(o.reliability) }}</td><th>Sources</th><td>{{ o.source_count }}</td></tr>
+  <tr><th>First seen</th><td>{{ o.first_seen|dt }}</td><th>Last seen up</th><td>{{ o.last_seen_up|dt }}</td></tr>
+  <tr><th>Last crawled</th><td>{{ o.last_crawled|dt }}</td><th>Next crawl</th><td>{{ o.next_crawl_at|dt }}</td></tr>
+  <tr><th>Down since</th><td>{{ o.down_since|dt }}</td><th>Favicon hash</th><td>{{ o.favicon_hash if o.favicon_hash is not none else "—" }}</td></tr>
+</table>
+<form class="inline" method="post" action="/admin/recrawl/{{ o.address }}"><button>Recrawl now</button></form>
+<form class="inline" method="post" action="/admin/block">
+  <input type="hidden" name="entry" value="{{ o.address }}"><button>Block this onion</button>
+</form>
+
+<h2>Uptime (last 90 days)</h2>
+<div class="heatmap">
+  {% for c in heatmap %}<div class="cell {{ c.cls }}" title="{{ c.day }}: {{ '%.0f%%'|format(c.ratio * 100) if c.ratio is not none else 'no data' }}"></div>{% endfor %}
+</div>
+<table>
+  <tr><th>Time</th><th>Result</th><th>HTTP</th><th>Latency</th><th>Error</th><th>Tor</th></tr>
+  {% for p in probes %}
+  <tr><td>{{ p.ts|dt }}</td><td>{{ "up" if p.ok else "down" }}</td><td>{{ p.status_code or "" }}</td>
+      <td>{% if p.latency_ms is not none %}{{ p.latency_ms }} ms{% endif %}</td>
+      <td>{{ p.error or "" }}{% if p.socks_error %} ({{ p.socks_error|socks }}){% endif %}</td><td>{{ p.tor_instance or "" }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Not probed yet.</td></tr>{% endfor %}
+</table>
+
+<h2>Pages</h2>
+<table>
+  <tr><th>URL</th><th>Title</th><th>Depth</th><th>Versions</th><th>Crawled</th></tr>
+  {% for p in pages %}
+  <tr><td><a href="/page/{{ p.id }}"><code>{{ p.url }}</code></a></td><td>{{ p.title or "" }}</td><td>{{ p.depth }}</td>
+      <td>{{ p.versions }}</td><td>{{ p.last_crawled|ago }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Not crawled yet.</td></tr>{% endfor %}
+</table>
+
+<h2>Root page metadata</h2>
+<table>{% for k, v in meta.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table>
+<h3>Response headers</h3>
+<table>{% for k, v in headers.items() %}<tr><th>{{ k }}</th><td><code>{{ v }}</code></td></tr>{% endfor %}</table>
+
+<h2>Entities</h2>
+<table>
+  <tr><th>Kind</th><th>Value</th><th>Seen on onions</th></tr>
+  {% for e in entities %}<tr><td>{{ e.kind }}</td><td><a href="/entity/{{ e.id }}"><code>{{ e.value }}</code></a>{% if e.name %} <span class="muted">{{ e.name }}</span>{% endif %}</td><td>{{ e.onions }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">None extracted.</td></tr>{% endfor %}
+</table>
+
+<h2>Likely mirrors / clones</h2>
+<table>
+  <tr><th>Onion</th><th>Title</th><th>Status</th><th>Match</th></tr>
+  {% for m in mirrors %}
+  <tr><td><a href="/onion/{{ m.address }}"><code>{{ m.address }}</code></a></td><td>{{ m.title or "" }}</td><td>{{ m.status }}</td>
+      <td>{% if m.same_content %}identical content {% endif %}{% if m.same_favicon %}same favicon {% endif %}{% if m.distance is not none %}simhash Δ{{ m.distance }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">None found.</td></tr>{% endfor %}
+</table>
+
+<h2>Links out</h2>
+<table>
+  <tr><th>Onion</th><th>Title</th><th>Status</th><th>Links</th></tr>
+  {% for l in outbound %}<tr><td><a href="/onion/{{ l.address }}"><code>{{ l.address }}</code></a></td><td>{{ l.title or "" }}</td><td>{{ l.status }}</td><td>{{ l.n }}</td></tr>{% endfor %}
+</table>
+
+<h2>Linked from</h2>
+<table>
+  <tr><th>Onion</th><th>Title</th></tr>
+  {% for l in inbound %}<tr><td><a href="/onion/{{ l.address }}"><code>{{ l.address }}</code></a></td><td>{{ l.title or "" }}</td></tr>{% endfor %}
+</table>
+
+<h2>Discovery sources</h2>
+<table>
+  <tr><th>Source</th><th>Reference</th><th>First seen</th></tr>
+  {% for s in sources %}<tr><td>{{ s.source }}</td><td><code>{{ s.ref_url or "" }}</code></td><td>{{ s.first_seen|dt }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

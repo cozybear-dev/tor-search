@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}History – localscanner{% endblock %}
+{% block content %}
+<h1>Page history</h1>
+<p><a href="/onion/{{ page.address }}"><code>{{ page.address }}</code></a> · <code>{{ page.url }}</code></p>
+<table>
+  <tr><th>Fetched</th><th>HTTP</th><th>Title</th><th>Size</th><th>Flags</th><th></th></tr>
+  {% for s in snapshots %}
+  <tr><td><a href="/snapshot/{{ s.id }}">{{ s.fetched_at|dt }}</a></td><td>{{ s.status_code or "" }}</td>
+      <td>{{ s.title or "" }}</td><td>{{ s.size }} chars</td><td>{{ s.flags|join(", ") }}</td>
+      <td>{% if not loop.last %}<a href="/diff?a={{ snapshots[loop.index0 + 1].id }}&b={{ s.id }}">diff vs previous</a>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

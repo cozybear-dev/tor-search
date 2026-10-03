@@ -1,0 +1,139 @@
+name: localscanner
+
+x-app: &app
+  build: ./app
+  image: localscanner-app
+  env_file:
+    - path: .env
+      required: false
+  networks: [internal]
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+x-tor: &tor
+  build: ./tor
+  image: localscanner-tor
+  networks: [internal, egress]
+  restart: unless-stopped
+
+services:
+  tor1:
+    <<: *tor
+    volumes: [tor1:/var/lib/tor]
+  tor2:
+    <<: *tor
+    volumes: [tor2:/var/lib/tor]
+  tor3:
+    <<: *tor
+    volumes: [tor3:/var/lib/tor]
+
+  postgres:
+    image: postgres:16
+    shm_size: 1gb
+    # Shutting down writes out every dirty shared buffer (up to shared_buffers). Killed after
+    # Docker's default 10 s, Postgres has to replay WAL on the next start instead.
+    stop_grace_period: 2m
+    environment:
+      POSTGRES_USER: torsearch
+      POSTGRES_PASSWORD: torsearch
+      POSTGRES_DB: torsearch
+    # Sized for a 16 GB host that also runs the crawler and Chromium (README: Database tuning).
+    # JIT compiling cost the UI's queries up to half a second each and never paid off.
+    # pg_prewarm reloads the cached blocks after a restart (searches read cold data slowly).
+    command: >-
+      postgres
+      -c shared_buffers=2GB
+      -c effective_cache_size=8GB
+      -c work_mem=32MB
+      -c maintenance_work_mem=512MB
+      -c max_connections=200
+      -c random_page_cost=1.1
+      -c effective_io_concurrency=200
+      -c jit=off
+      -c max_wal_size=4GB
+      -c checkpoint_timeout=15min
+      -c wal_compression=lz4
+      -c default_toast_compression=lz4
+      -c autovacuum_vacuum_cost_limit=2000
+      -c track_io_timing=on
+      -c shared_preload_libraries=pg_prewarm
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U torsearch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build: ./app
+    image: localscanner-app
+    env_file:
+      - path: .env
+        required: false
+    command: ["migrate"]
+    networks: [internal]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  seeder:
+    <<: *app
+    command: ["seeder"]
+    volumes: [./seeds:/seeds:ro]
+
+  crawler:
+    <<: *app
+    command: ["crawler"]
+    # A crawl is bounded to LEASE - 5m (~25 minutes, see CRAWL_TIMEOUT in worker.py) and
+    # a worker checks for shutdown between pages, but a stop request mid-fetch can still
+    # take a while to unwind; give it longer than the crawl bound before Docker SIGKILLs
+    # the process and strands the lease (M6).
+    stop_grace_period: 26m
+
+  monitor:
+    <<: *app
+    command: ["monitor"]
+
+  screenshotter:
+    <<: *app
+    build: {context: ./app, dockerfile: Dockerfile.screenshot}
+    image: localscanner-screenshot
+    command: ["screenshotter"]
+    init: true  # reaps Chromium's child processes
+
+  web:
+    <<: *app
+    command: ["web"]
+    networks: [internal, frontend]
+    ports: ["127.0.0.1:8080:8080"]
+
+  test:
+    # The screenshotter's image, so the renderer tests run against real Chromium.
+    build: {context: ./app, dockerfile: Dockerfile.screenshot}
+    image: localscanner-screenshot
+    profiles: [test]
+    user: root  # writes caches into the mounted ./app
+    entrypoint: ["pytest"]
+    environment:
+      TEST_DATABASE_URL: postgresql://torsearch:torsearch@postgres:5432/torsearch_test
+      PYTHONPATH: /app
+    volumes: [./app:/app]
+    networks: [internal]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+networks:
+  internal: {internal: true}
+  egress: {}
+  frontend: {}
+
+volumes:
+  pgdata: {}
+  tor1: {}
+  tor2: {}
+  tor3: {}

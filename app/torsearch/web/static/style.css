@@ -1,0 +1,60 @@
+:root {
+  --bg: #0f1115; --fg: #e6e6e6; --muted: #8a8f98; --accent: #7aa2f7; --card: #171a21;
+  --border: #262b36; --good: #3fb950; --mid: #d29922; --bad: #f85149; --none: #30363d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.top { display: flex; gap: 24px; align-items: center; padding: 12px 24px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { font-weight: 700; color: var(--fg); }
+nav a { margin-right: 16px; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+form.search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+form.search input[name=q] { flex: 1; min-width: 240px; }
+input, select, textarea, button { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: inherit; }
+button { cursor: pointer; background: #1f2633; }
+textarea { width: 100%; min-height: 120px; }
+.big input[name=q] { font-size: 18px; padding: 12px; }
+.muted { color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.stat .num { font-size: 22px; font-weight: 700; }
+.stat .lbl { color: var(--muted); font-size: 13px; }
+.hit { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.hit .title { font-size: 17px; }
+code { color: var(--muted); font-size: 13px; word-break: break-all; }
+.copy { cursor: pointer; }
+.copy:hover { color: var(--fg); }
+.copy.copied::after { content: " ✓ copied"; color: var(--good); }
+mark { background: #5a4a00; color: inherit; }
+.status { font-size: 12px; padding: 1px 6px; border-radius: 4px; background: var(--none); }
+.status.up { background: #1b4d2b; }
+.status.down { background: #5c4412; }
+.status.dead { background: #5c1b1b; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 24px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.heatmap { display: grid; grid-template-columns: repeat(30, 14px); gap: 3px; margin: 8px 0 24px; }
+.cell { width: 14px; height: 14px; border-radius: 2px; background: var(--none); }
+.cell.good { background: var(--good); }
+.cell.mid { background: var(--mid); }
+.cell.bad { background: var(--bad); }
+pre.body { white-space: pre-wrap; word-break: break-word; background: var(--card); padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+.diff div { font-family: monospace; white-space: pre-wrap; }
+.diff .add { background: #12361f; }
+.diff .del { background: #3d1418; }
+.diff .hunk { color: var(--accent); }
+.badge { background: var(--bad); color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+.err { color: var(--bad); font-size: 13px; }
+.flash { background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; }
+form.inline { display: inline; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #fff; }
+.shot.placeholder { display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center;
+  background: var(--bg); color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.card-body .title { font-weight: 600; }
+.excerpt { margin: 4px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.pager a { margin-right: 16px; }

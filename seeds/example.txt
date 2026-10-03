@@ -1,0 +1,2 @@
+# Manual seeds. Any *.txt file in this directory is scanned by the seeder every 10 minutes.
+# Put one onion per line (with or without .onion / http://), or paste any text containing onion URLs.

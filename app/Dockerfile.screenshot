@@ -1,0 +1,15 @@
+# The app plus headless Chromium, for the screenshotter (and the test service, which runs the
+# renderer tests). Chromium gets its own layer so code changes don't re-download it.
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+WORKDIR /app
+# Same range as the screenshot extra in pyproject.toml.
+RUN pip install --no-cache-dir "playwright>=1.49,<2" \
+ && playwright install --with-deps --only-shell chromium
+COPY pyproject.toml ./
+COPY torsearch ./torsearch
+RUN pip install --no-cache-dir -e ".[dev,screenshot]"
+COPY tests ./tests
+RUN useradd --create-home shot
+USER shot
+ENTRYPOINT ["python", "-m", "torsearch"]

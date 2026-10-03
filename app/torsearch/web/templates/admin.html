@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Admin – localscanner{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% if msg %}<p class="flash">{{ msg }}</p>{% endif %}
+{% if error %}<p class="flash err">{{ error }}</p>{% endif %}
+
+<h2>Add seeds</h2>
+<form method="post" action="/admin/seeds">
+  <textarea name="text" placeholder="One onion per line, or paste any text containing onion addresses"></textarea>
+  <button>Add seeds</button>
+</form>
+<form class="inline" method="post" action="/admin/run-seeders"><button>Re-run all discovery sources now</button></form>
+
+<h2>Blocklist</h2>
+<p class="muted">Empty by default. Nothing is filtered unless you add rules, sources or entries here (or set BLOCKLIST_SOURCES).</p>
+
+<h3>Content rules</h3>
+<form method="post" action="/admin/rules" class="search">
+  <select name="kind"><option>keyword</option><option>regex</option></select>
+  <input name="pattern" placeholder="pattern" size="40">
+  <select name="action"><option>block</option><option>flag</option></select>
+  <button>Add rule</button>
+</form>
+<form class="inline" method="post" action="/admin/apply-rules"><button>Apply block rules to existing content now</button></form>
+<table>
+  <tr><th>Kind</th><th>Pattern</th><th>Action</th><th>Added</th><th></th></tr>
+  {% for r in rules %}
+  <tr><td>{{ r.kind }}</td><td><code>{{ r.pattern }}</code></td><td>{{ r.action }}</td><td>{{ r.created_at|dt }}</td>
+      <td><form class="inline" method="post" action="/admin/rules/{{ r.id }}/delete"><button>Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No rules.</td></tr>{% endfor %}
+</table>
+
+<h3>Blocklist sources</h3>
+<form method="post" action="/admin/blocklist-sources" class="search">
+  <input name="location" placeholder="https://… or /path/in/container.txt" size="50">
+  <button>Add source</button>
+</form>
+<table>
+  <tr><th>Location</th><th>Entries</th><th>Last loaded</th><th></th></tr>
+  {% for s in sources %}
+  <tr><td><code>{{ s.location }}</code></td><td>{{ s.entry_count }}</td><td>{{ s.last_loaded|ago }}</td>
+      <td><form class="inline" method="post" action="/admin/blocklist-sources/{{ s.id }}/delete"><button>Remove</button></form></td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No sources.</td></tr>{% endfor %}
+</table>
+
+<h3>Manual entries</h3>
+<form method="post" action="/admin/block" class="search">
+  <input name="entry" placeholder="onion address / URL, or md5 / sha256 hex" size="60">
+  <button>Block</button>
+</form>
+<table>
+  <tr><th>Value</th><th>Type</th></tr>
+  {% for e in manual_entries %}<tr><td><code>{{ e.value }}</code></td><td>{{ e.algo }}</td></tr>
+  {% else %}<tr><td colspan="2" class="muted">None.</td></tr>{% endfor %}
+</table>
+
+<h2>Discovery runs</h2>
+<table>
+  <tr><th>Source</th><th>Last run</th><th>Candidates</th><th title="Onions this source registered that no crawled page links to, mentions or redirects to">Not linked by crawl</th><th>…ever up</th><th>Error</th></tr>
+  {% for r in runs %}<tr><td>{{ r.source }}</td><td>{{ r.last_run|ago }}</td><td>{{ r.found }}</td><td>{{ r.only_here }}</td><td>{{ r.only_here_up }}</td><td class="err">{{ r.error or "" }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

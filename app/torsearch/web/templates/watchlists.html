@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Watchlists – localscanner{% endblock %}
+{% block content %}
+<h1>Watchlists</h1>
+{% if error %}<p class="flash err">{{ error }}</p>{% endif %}
+{% if backfilled is not none %}<p class="flash">Watchlist saved. {{ backfilled }} existing pages matched.</p>{% endif %}
+<form method="post" action="/watchlists" class="search">
+  <input name="name" placeholder="name" value="{{ form.name or '' }}">
+  <select name="kind">{% for k in kinds %}<option value="{{ k }}" {% if k == form.kind %}selected{% endif %}>{{ k }}</option>{% endfor %}</select>
+  <input name="pattern" placeholder="keyword, regex or search query" value="{{ form.pattern or '' }}" size="40">
+  <button>Add</button>
+</form>
+<p class="muted">keyword = case-insensitive substring · regex = case-insensitive regular expression · fts = search-box syntax ("quoted phrase", -exclude, OR)</p>
+<table>
+  <tr><th>Name</th><th>Kind</th><th>Pattern</th><th>Alerts</th><th>Created</th><th></th></tr>
+  {% for w in watchlists %}
+  <tr><td>{{ w.name }}</td><td>{{ w.kind }}</td><td><code>{{ w.pattern }}</code></td><td>{{ w.alerts }}</td><td>{{ w.created_at|dt }}</td>
+      <td><form class="inline" method="post" action="/watchlists/{{ w.id }}/delete"><button>Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No watchlists yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

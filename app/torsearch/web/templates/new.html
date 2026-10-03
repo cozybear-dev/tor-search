@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}New onions – localscanner{% endblock %}
+{% block content %}
+<form class="search" action="/new" method="get">
+  <select name="hours">{% for h, name in windows.items() %}<option value="{{ h }}" {% if h == hours %}selected{% endif %}>first reached in the last {{ name }}</option>{% endfor %}</select>
+  <button>Show</button>
+</form>
+{% set s = summary %}
+<p class="muted">{{ s.new_sites }} new site{{ "s" if s.new_sites != 1 }} · {{ s.known_mirrors }} hidden as mirrors of known sites · {{ s.new_mirrors }} new mirror{{ "s" if s.new_mirrors != 1 }} folded in · {{ s.unreached }} discovered but not reached yet</p>
+<p class="muted">Previews show layout and text only: images, media, fonts, frames and scripts are never loaded.</p>
+<div class="cards">
+{% for o in rows %}
+  <article class="card">
+    {% if o.shot == "ready" %}<a href="/screenshot/{{ o.address }}"><img class="shot" src="/screenshot/{{ o.address }}?size=thumb" alt="Front page of {{ o.address }}" loading="lazy"></a>
+    {% else %}<div class="shot placeholder">{% if o.shot == "skipped" %}no screenshot (content filter){% elif o.shot == "failed" %}screenshot failed: {{ o.shot_error }}{% else %}screenshot pending{% endif %}</div>{% endif %}
+    <div class="card-body">
+      <a class="title" href="/onion/{{ o.address }}">{{ o.title or "(untitled)" }}</a>
+      <code class="copy" data-copy="{{ o.address }}.onion" title="Click to copy">{{ o.address }}.onion</code>
+      <div class="muted"><span class="status {{ o.status }}">{{ o.status }}</span> reached {{ o.first_reached_at|ago }}{% if o.found_earlier %} · found {{ o.first_seen|ago }}{% endif %}{% if o.lang %} · {{ o.lang }}{% endif %}{% if o.mirrors %} · <a href="/onion/{{ o.address }}">+{{ o.mirrors }} mirror{{ "s" if o.mirrors != 1 }}</a>{% endif %}</div>
+      {% if o.via %}<div class="muted">{{ o.via.verb }} {% if o.via.onion %}<a href="/onion/{{ o.via.onion }}"><code>{{ o.via.onion[:16] }}…</code></a>{% else %}{{ o.via.source }}{% endif %}</div>{% endif %}
+      {% if o.excerpt %}<p class="excerpt">{{ o.excerpt }}{% if o.truncated %}…{% endif %}</p>{% endif %}
+    </div>
+  </article>
+{% else %}
+  <p class="muted">No new sites reached in this window.</p>
+{% endfor %}
+</div>
+<nav class="pager">
+  {% if page > 1 %}<a href="/new?{{ prev_qs }}">← previous</a>{% endif %}
+  {% if has_next %}<a href="/new?{{ next_qs }}">next →</a>{% endif %}
+</nav>
+{% endblock %}

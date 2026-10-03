@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Diff – localscanner{% endblock %}
+{% block content %}
+<h1>Changes</h1>
+<p><code>{{ new.url }}</code><br>
+  <a href="/snapshot/{{ old.id }}">{{ old.fetched_at|dt }}</a> → <a href="/snapshot/{{ new.id }}">{{ new.fetched_at|dt }}</a></p>
+<div class="diff">
+  {% for cls, line in lines %}<div class="{{ cls }}">{{ line }}</div>{% else %}<p class="muted">No text differences.</p>{% endfor %}
+</div>
+{% endblock %}

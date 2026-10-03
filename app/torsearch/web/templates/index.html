@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="search big" action="/search" method="get">
+  <input name="q" placeholder="Search the onion index…" autofocus>
+  <button>Search</button>
+</form>
+<section class="stats">
+  {% for key, name in [("onions", "Onions"), ("up", "Online"), ("down", "Down"), ("dead", "Dead"),
+                       ("blocked", "Blocked"), ("pages", "Pages"), ("snapshots", "Snapshots"),
+                       ("entities", "Entities"), ("new_24h", "New onions (24h)"), ("probes_24h", "Probes (24h)")] %}
+  <div class="stat"><div class="num">{% if key in stats.approx %}≈{% endif %}{{ stats[key] }}</div><div class="lbl">{{ name }}</div></div>
+  {% endfor %}
+</section>
+<h2>Discovery sources</h2>
+<table>
+  <tr><th>Source</th><th>Last run</th><th>Candidates</th><th>Error</th></tr>
+  {% for r in sources %}
+  <tr><td>{{ r.source }}</td><td>{{ r.last_run|ago }}</td><td>{{ r.found }}</td><td class="err">{{ r.error or "" }}</td></tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">The seeder has not run yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Mirrors – localscanner{% endblock %}
+{% block content %}
+<h1>Mirror & clone clusters</h1>
+<h2>Identical root page content</h2>
+<table>
+  <tr><th>Onions</th><th>Title</th><th>Members</th></tr>
+  {% for g in content %}
+  <tr><td>{{ g.n }}</td><td>{{ g.title or "" }}</td>
+      <td>{% for a in g.addresses %}<a href="/onion/{{ a }}"><code>{{ a }}</code></a><br>{% endfor %}{% if g.n > g.addresses|length %}<span class="muted">… and {{ g.n - g.addresses|length }} more</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">No clusters yet.</td></tr>{% endfor %}
+</table>
+<h2>Shared favicon</h2>
+<table>
+  <tr><th>Favicon hash</th><th>Onions</th><th>Title</th><th>Members</th></tr>
+  {% for g in favicon %}
+  <tr><td><code>{{ g.key }}</code></td><td>{{ g.n }}</td><td>{{ g.title or "" }}</td>
+      <td>{% for a in g.addresses %}<a href="/onion/{{ a }}"><code>{{ a }}</code></a><br>{% endfor %}{% if g.n > g.addresses|length %}<span class="muted">… and {{ g.n - g.addresses|length }} more</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No clusters yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

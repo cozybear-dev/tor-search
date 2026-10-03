@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ e.kind }} entity – localscanner{% endblock %}
+{% block content %}
+<h1>{{ e.kind }}</h1>
+<p><code class="copy" data-copy="{{ e.value }}" title="Click to copy">{{ e.value }}</code>
+  {% if profile %} · <a href="{{ profile }}" rel="noreferrer noopener" target="_blank">{{ profile }}</a>{% endif %}</p>
+{% if magnet %}
+<p><code class="copy" data-copy="{{ magnet }}" title="Click to copy">{{ magnet }}</code></p>
+{% if trackers %}<h3>Trackers</h3>
+<ul>{% for t in trackers %}<li><code>{{ t }}</code></li>{% endfor %}</ul>{% endif %}
+{% endif %}
+{% set with_context = sightings|selectattr("meta")|list %}
+<table>
+  <tr><th>Onion</th><th>Title</th><th>Status</th><th>Page</th>{% if with_context %}<th>Context</th>{% endif %}<th>First seen</th><th>Last seen</th></tr>
+  {% for s in sightings %}
+  <tr><td><a href="/onion/{{ s.address }}"><code>{{ s.address }}</code></a></td><td>{{ s.title or "" }}</td>
+      <td><span class="status {{ s.status }}">{{ s.status }}</span></td>
+      <td><a href="/page/{{ s.page_id }}"><code>{{ s.url }}</code></a></td>
+      {% if with_context %}<td>{{ s.meta.name or "" }}
+        {% if s.meta.get("size") is not none %}<span class="muted">{{ s.meta.get("size")|filesize }}</span>{% endif %}
+        {% if s.meta.get("in") %}<span class="muted">in {{ s.meta.get("in") }}</span>{% endif %}</td>{% endif %}
+      <td>{{ s.first_seen|dt }}</td><td>{{ s.last_seen|dt }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

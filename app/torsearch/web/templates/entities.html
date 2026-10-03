@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Entities – localscanner{% endblock %}
+{% block content %}
+<form class="search" action="/entities" method="get">
+  <select name="kind"><option value="">all kinds</option>
+    {% for k in kinds %}<option value="{{ k }}" {% if k == kind %}selected{% endif %}>{{ k }}</option>{% endfor %}</select>
+  <input name="q" value="{{ q }}" placeholder="value contains…">
+  <button>Filter</button>
+</form>
+<table>
+  <tr><th>Kind</th><th>Value</th><th>Onions</th><th>Last seen</th></tr>
+  {% for e in rows %}
+  <tr><td>{{ e.kind }}</td><td><a href="/entity/{{ e.id }}"><code>{{ e.value }}</code></a>{% if e.name %} <span class="muted">{{ e.name }}</span>{% endif %}</td><td>{{ e.onions }}</td><td>{{ e.last_seen|ago }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No entities.</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Onions – localscanner{% endblock %}
+{% block content %}
+<form class="search" action="/onions" method="get">
+  <select name="status"><option value="">any status</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="sort">{% for s in sorts %}<option value="{{ s }}" {% if s == sort %}selected{% endif %}>sort by {{ s }}</option>{% endfor %}</select>
+  <button>Filter</button>
+</form>
+<table>
+  <tr><th>Onion</th><th>Title</th><th>Status</th><th>Reliability</th><th>Sources</th><th>First seen</th><th>Last up</th></tr>
+  {% for o in rows %}
+  <tr><td><a href="/onion/{{ o.address }}"><code>{{ o.address }}</code></a>{% if o.is_hub %} <span class="status">hub</span>{% endif %}</td>
+      <td>{{ o.title or "" }}</td><td><span class="status {{ o.status }}">{{ o.status }}</span></td>
+      <td>{{ '%.2f'|format(o.reliability) }}</td><td>{{ o.source_count }}</td><td>{{ o.first_seen|dt }}</td><td>{{ o.last_seen_up|ago }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No onions.</td></tr>{% endfor %}
+</table>
+<nav class="pager">
+  {% if page > 1 %}<a href="/onions?{{ prev_qs }}">← previous</a>{% endif %}
+  {% if has_next %}<a href="/onions?{{ next_qs }}">next →</a>{% endif %}
+</nav>
+{% endblock %}

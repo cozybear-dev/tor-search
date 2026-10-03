@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ q }} – localscanner{% endblock %}
+{% block content %}
+<form class="search" action="/search" method="get">
+  <input name="q" value="{{ q }}">
+  <label><input type="checkbox" name="online" value="1" {% if online %}checked{% endif %}> online only</label>
+  <label title="match text anywhere, even mid-word (min. 3 characters)"><input type="checkbox" name="contains" value="1" {% if contains %}checked{% endif %}> contains</label>
+  <input name="lang" value="{{ lang or '' }}" placeholder="lang" size="4">
+  <select name="entity">
+    <option value="">any entity</option>
+    {% for k in entity_kinds %}<option value="{{ k }}" {% if k == entity %}selected{% endif %}>has {{ k }}</option>{% endfor %}
+  </select>
+  <button>Search</button>
+</form>
+{% if error %}<p class="flash err">{{ error }}</p>{% endif %}
+<p class="muted">{{ total_label }} results</p>
+{% for r in results %}
+<article class="hit">
+  <a class="title" href="/onion/{{ r.address }}">{{ r.title or r.url }}</a>
+  <div class="url">
+    <span class="status {{ r.status }}">{{ r.status }}</span>
+    <code class="copy" data-copy="{{ r.url }}" title="Click to copy">{{ r.url }}</code> · reliability {{ '%.2f'|format(r.reliability) }} ·
+    <a href="/page/{{ r.page_id }}">history</a>
+  </div>
+  <p class="snippet">{{ r.snippet_html }}</p>
+</article>
+{% else %}
+<p>No results.</p>
+{% endfor %}
+<nav class="pager">
+  {% if page > 1 %}<a href="/search?{{ prev_qs }}">← previous</a>{% endif %}
+  {% if has_next %}<a href="/search?{{ next_qs }}">next →</a>{% endif %}
+</nav>
+{% endblock %}

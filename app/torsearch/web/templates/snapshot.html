@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Snapshot – localscanner{% endblock %}
+{% block content %}
+<h1>{{ s.title or "(untitled)" }}</h1>
+<p><a href="/onion/{{ s.address }}"><code>{{ s.address }}</code></a> · <a href="/page/{{ s.page_id }}"><code>{{ s.url }}</code></a></p>
+<table>
+  <tr><th>Fetched</th><td>{{ s.fetched_at|dt }}</td><th>HTTP</th><td>{{ s.status_code or "" }}</td></tr>
+  <tr><th>Language</th><td>{{ s.lang or "" }}</td><th>Server</th><td>{{ s.server or "" }}</td></tr>
+  <tr><th>Content hash</th><td colspan="3"><code>{{ s.content_hash }}</code></td></tr>
+  <tr><th>Flags</th><td colspan="3">{{ s.flags|join(", ") }}</td></tr>
+</table>
+<h2>Metadata</h2>
+<table>{% for k, v in s.meta.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table>
+<h2>Headers</h2>
+<table>{% for k, v in s.headers.items() %}<tr><th>{{ k }}</th><td><code>{{ v }}</code></td></tr>{% endfor %}</table>
+<h2>Text</h2>
+<pre class="body">{{ s.body_text }}</pre>
+{% endblock %}

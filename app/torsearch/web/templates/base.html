@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}localscanner{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/copy.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">localscanner</a>
+  <nav>
+    <a href="/">Search</a>
+    <a href="/onions">Onions</a>
+    <a href="/new">New</a>
+    <a href="/entities">Entities</a>
+    <a href="/mirrors">Mirrors</a>
+    <a href="/watchlists">Watchlists</a>
+    <a href="/alerts">Alerts{% if unseen_alerts %} <span class="badge">{{ unseen_alerts }}</span>{% endif %}</a>
+    <a href="/admin">Admin</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

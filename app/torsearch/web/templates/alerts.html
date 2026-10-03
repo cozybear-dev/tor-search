@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Alerts – localscanner{% endblock %}
+{% block content %}
+<h1>Alerts</h1>
+<form method="post" action="/alerts/seen"><button>Mark all as seen</button></form>
+<table>
+  <tr><th></th><th>When</th><th>Watchlist</th><th>Onion</th><th>Page</th></tr>
+  {% for a in alerts %}
+  <tr><td>{% if not a.seen %}<span class="status down">new</span>{% endif %}</td><td>{{ a.created_at|dt }}</td><td>{{ a.watchlist }}</td>
+      <td><a href="/onion/{{ a.address }}"><code>{{ a.address }}</code></a></td>
+      <td><a href="/snapshot/{{ a.snapshot_id }}">{{ a.title or a.url }}</a></td></tr>
+  {% else %}<tr><td colspan="5" class="muted">No alerts.</td></tr>{% endfor %}
+</table>
+{% endblock %}
